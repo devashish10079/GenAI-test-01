@@ -36,6 +36,72 @@ print(result["answer"], result["sources"])
 
 ## Architecture and workflow
 
+### How the website answers a question
+
+The browser gets sample questions from `GET /questions`. Selecting a sample and typing a new question both trigger the same search.
+
+```mermaid
+sequenceDiagram
+    participant UI as Browser
+    participant Web as Local server
+    participant RAG as assistant.py
+    participant DB as ChromaDB
+    UI->>Web: POST /ask with question
+    Web->>RAG: answer(question)
+    RAG->>RAG: Normalize and embed the question
+    RAG->>DB: Search by cosine distance
+    DB-->>RAG: Up to 12 passages with pages and distances
+    RAG->>RAG: Check evidence and select a sentence
+    RAG-->>Web: Answer and source list
+    Web-->>UI: JSON with answer and sources
+```
+
+### First run and index reuse
+
+The PDF fingerprint and index version identify the local collection. On repeat launches, the server checks the PDF and reuses the saved vectors.
+
+```mermaid
+flowchart TD
+    A["Check SHA-256 of the assigned PDF"] --> B{"Fingerprint matches?"}
+    B -->|No| C["Stop and request the original PDF"]
+    B -->|Yes| D{"Collection has records?"}
+    D -->|Yes| E["Reuse saved vectors"]
+    D -->|No| F["Extract 50 pages with PyMuPDF"]
+    F --> G["Build 152 overlapping chunks with page numbers"]
+    G --> H["Generate 4,096-dimensional vectors"]
+    H --> I[("Save text, metadata and vectors in ChromaDB")]
+    I --> J["Ready for questions"]
+    E --> J
+    classDef ready fill:#d6f5ed,stroke:#00786c,color:#103b43
+    classDef warn fill:#fff1da,stroke:#b87318,color:#6a3a06
+    class J,E ready
+    class C warn
+```
+
+### How the assistant decides whether to answer
+
+Each candidate must pass every check. For example, the wind limit is supported on page 44, while the manual provides no evidence about DJI leadership.
+
+```mermaid
+flowchart TD
+    Q["Normalize question"] --> T{"Any searchable terms?"}
+    T -->|Yes| R["Retrieve up to 12 nearest chunks"]
+    R --> F["Exclude section headings and distances above 0.78"]
+    F --> G["Require at least 2 shared terms and 55% query coverage"]
+    G --> H["Require every number in the question to match"]
+    H --> M{"Any passages left?"}
+    M -->|Yes| S["Rank by coverage and cosine similarity"]
+    S --> A["Return the best matching sentence and its page"]
+    M -->|No| N["Return [not found] with an empty source list"]
+    T -->|No| N
+    classDef found fill:#d6f5ed,stroke:#00786c,color:#103b43
+    classDef missing fill:#fff1da,stroke:#b87318,color:#6a3a06
+    class A found
+    class N missing
+```
+
+### Implementation details
+
 1. **Ingestion.** Verify the assigned file by SHA-256. PyMuPDF reads each page, preserving one-based page numbers and removing running headers, footers and compliance boilerplate.
 2. **Chunking.** Split on numbered clauses and bullet boundaries. Join wrapped lines and include the previous unit on the same page as overlap. Each of the 152 chunks stores its focal text, page and a stable ID.
 3. **Embeddings.** Hash normalized tokens into 4,096-dimensional L2-normalized lexical vectors with scikit-learn. This handles number words and digits without a downloaded model.
