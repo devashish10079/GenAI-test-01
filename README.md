@@ -121,6 +121,8 @@ Expected values were read from the assigned manual. The actual text below comes 
 
 **Sources** `[12]` · **PASS**
 
+![X9 web assistant Q1 — LED fault and error code on page 12](website-q1.png)
+
 ### Q2. Can the AeroVantage X9 be used for underwater sonar mapping at a depth of 50 metres?
 
 **Expected** — [not found]
@@ -128,6 +130,8 @@ Expected values were read from the assigned manual. The actual text below comes 
 **Generated** — [not found]
 
 **Sources** `[]` · **PASS**
+
+![X9 web assistant Q2 — Underwater sonar mapping question with no supporting passage](website-q2.png)
 
 ### Q3. At what minimum per-cell voltage, in volts, does the X9 trigger a forced emergency Return-to-Home (RTH) landing?
 
@@ -137,6 +141,8 @@ Expected values were read from the assigned manual. The actual text below comes 
 
 **Sources** `[29]` · **PASS**
 
+![X9 web assistant Q3 — Emergency return voltage on page 29](website-q3.png)
+
 ### Q4. What is the maximum sustained wind speed at which the X9 is certified to operate safely?
 
 **Expected** — 38 knots (70 km/h or 19.5 m/s), p. 44
@@ -145,6 +151,8 @@ Expected values were read from the assigned manual. The actual text below comes 
 
 **Sources** `[44]` · **PASS**
 
+![X9 web assistant Q4 — Sustained wind limit on page 44](website-q4.png)
+
 ### Q5. Who is the current Chief Executive Officer of DJI Innovations?
 
 **Expected** — [not found]
@@ -152,6 +160,8 @@ Expected values were read from the assigned manual. The actual text below comes 
 **Generated** — [not found]
 
 **Sources** `[]` · **PASS**
+
+![X9 web assistant Q5 — DJI leadership question with no supporting passage](website-q5.png)
 
 ## Execution screenshot
 
