@@ -4,3 +4,4 @@ upload/
 .venv/
 __pycache__/
 .x9/
+index.json

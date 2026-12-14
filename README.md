@@ -4,7 +4,15 @@ Project 3 · AeroVantage X9 · 50-page manual
 
 This Python assistant retrieves manual passages from a persistent local ChromaDB collection and extracts a sentence with its PDF page. It uses no web lookup, external model, API key or hosted service.
 
-## Run locally
+## Local website
+
+Use Python 3.12. Put the original PDF beside `web.py`. On macOS you can also leave the original file in Downloads and run `bash Start.command` from the project folder. The launcher creates a virtual environment, installs dependencies on first use and opens the website automatically. Keep the terminal open.
+
+For manual setup on any platform, use the environment and dependency commands below, then run `python web.py --open`. Visit [localhost:8000](http://127.0.0.1:8000). Stop with Ctrl+C.
+
+Type a question or select one of the five examples. Each request goes to the Python `answer()` function and the persistent local ChromaDB collection. The Copy button includes the page when available. The server listens on loopback only. No API key or .env file is needed. Run `python test_web.py` from a second terminal while the server is running to compare all five HTTP responses with the saved results.
+
+## Command-line setup and assessment
 
 Use Python 3.12. Place your assigned `aerovantage_x9_drone_manual_50p.pdf` beside `assistant.py`. The manual is marked confidential, so the PDF and the local index are excluded from Git.
 
